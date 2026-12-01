@@ -41,14 +41,14 @@ actor Main
     cpu1.subscribe(object
       let env: Env = env
 
-      be send(word: I64) =>
+      fun tag apply(word: I64) =>
         _print(word)
 
-      fun _print(word: I64) =>
+      fun tag _print(word: I64) =>
         env.out.print(word.string())
     end)
 
-    cpu1.send(1)
+    cpu1.apply(1)
 
     cpu1.subscribe_crash({() =>
       env.exitcode(1)
@@ -63,14 +63,14 @@ actor Main
     cpu2.subscribe(object
       let env: Env = env
 
-      be send(word: I64) =>
+      fun tag apply(word: I64) =>
         _print(word)
 
-      fun _print(word: I64) =>
+      fun tag _print(word: I64) =>
         env.out.print(word.string())
     end)
 
-    cpu2.send(5)
+    cpu2.apply(5)
 
     cpu2.subscribe_crash({() =>
       env.exitcode(2)
