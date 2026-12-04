@@ -15,6 +15,11 @@ data Square = Square
   , sideLength :: Int
   } deriving Show
 
+data Squerr = Squerr
+  { top :: (Int, Int)
+  , sideStep :: (Int, Int)
+  } deriving Show
+
 parseForest :: [String] -> Maybe Forest
 parseForest = go 0 0 S.empty where
   go i maxJ trees [] = Just $ Forest i maxJ trees
@@ -36,7 +41,21 @@ squares forest = do
   guard $ S.member (i + sideLength, j + sideLength) forest.trees
   pure $ Square (i, j) sideLength
 
+squerrs :: Forest -> [Squerr]
+squerrs forest = do
+  (i, j) <- S.elems forest.trees
+  sideStep0 <- [1..forest.cols - j - 1]
+  sideStep1 <- [0..forest.rows - i - 1] -- TODO be clever!
+  let (i', j') = (i + sideStep1, j + sideStep0)
+      (i'', j'') = (i' + sideStep0, j' - sideStep1)
+      (i''', j''') = (i'' - sideStep1, j'' - sideStep0)
+  guard $ S.member (i', j') forest.trees
+  guard $ S.member (i'', j'') forest.trees
+  guard $ S.member (i''', j''') forest.trees
+  pure $ Squerr (i, j) (sideStep0, sideStep1)
+
 main :: IO ()
 main = do
   Just forest <- parseForest . lines <$> getContents
   print $ length $ squares forest
+  print $ length $ squerrs forest
