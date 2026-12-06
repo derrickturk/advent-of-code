@@ -44,6 +44,16 @@ reachableN buttons n init = go n (S.singleton init) where
   go 0 set = set
   go n set = go (n - 1) $ reachable1 buttons set
 
+reachableFourDigits :: [Button] -> Int -> S.Set Int
+reachableFourDigits buttons init = go (S.singleton init) S.empty where
+  go inits set
+    | S.null inits = set
+    | otherwise =
+        let newSeen = set `S.union` inits
+            newInits = (S.filter (<= 9999) (reachable1 buttons inits)
+              `S.difference` newSeen)
+         in go newInits newSeen
+
 -- I don't feel like writing a parser, put yr input here for now
 input :: [Button]
 input = [Num 9, TimesNum 9, DivNum 2, Subst 1 9, Oct, Bksp]
@@ -51,3 +61,4 @@ input = [Num 9, TimesNum 9, DivNum 2, Subst 1 9, Oct, Bksp]
 main :: IO ()
 main = do
   print $ sum $ S.toList $ reachableN input 3 0
+  print $ sum $ S.toList $ reachableFourDigits input 0
