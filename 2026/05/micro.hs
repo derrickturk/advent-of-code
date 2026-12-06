@@ -1,5 +1,10 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 import Numeric (showOct)
 import qualified Data.Set as S
+
+import qualified FemtoParsec as P
+import FemtoParsec (parseStdin)
 
 data Button
   = Num Int
@@ -54,11 +59,21 @@ reachableFourDigits buttons init = go (S.singleton init) S.empty where
               `S.difference` newSeen)
          in go newInits newSeen
 
--- I don't feel like writing a parser, put yr input here for now
-input :: [Button]
-input = [Num 9, TimesNum 9, DivNum 2, Subst 1 9, Oct, Bksp]
+buttonP :: P.Parser Button
+buttonP = "[" *> buttonInnards <* "]" where
+ buttonInnards =
+   (Subst <$> P.unsignedIntNum <*> ("->" *> P.unsignedIntNum))
+   P.<|> (Num <$> P.unsignedIntNum)
+   P.<|> ("*" *> (TimesNum <$> P.unsignedIntNum))
+   P.<|> ("/" *> (DivNum <$> P.unsignedIntNum))
+   P.<|> (Oct <$ "oct")
+   P.<|> (Bksp <$ "bksp")
+
+buttonsP :: P.Parser [Button]
+buttonsP = P.many $ P.lexeme' buttonP
 
 main :: IO ()
 main = do
-  print $ sum $ S.toList $ reachableN input 3 0
-  print $ sum $ S.toList $ reachableFourDigits input 0
+  Just buttons <- P.parseStdin buttonsP
+  print $ sum $ S.toList $ reachableN buttons 3 0
+  print $ sum $ S.toList $ reachableFourDigits buttons 0
