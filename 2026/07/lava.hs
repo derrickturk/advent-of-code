@@ -71,3 +71,5 @@ main :: IO ()
 main = do
   Just prog <- P.parseStdin $ P.some $ P.lexeme' locP
   print $ evalState (coords (M.fromList prog) "SHOVEL") M.empty
+  -- lol, lmao even
+  -- print $ evalState (coords (M.fromList prog) "X") M.empty
